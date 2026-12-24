@@ -25,7 +25,7 @@ export function mountMusicPublisher(): void {
 
   toggle.addEventListener("click", () => {
     if (!publishing) {
-      setOpen(panel.hidden);
+      setOpen(Boolean(panel.hidden));
     }
   });
   cancel.addEventListener("click", () => {
