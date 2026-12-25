@@ -119,7 +119,7 @@ async function mountPage(): Promise<void> {
     return;
   }
   if (isPublic) {
-    await navigate("/users/profile.html");
+    await navigate("/users/index.html");
     return;
   }
   updateShell(viewer);

@@ -41,7 +41,7 @@ export function mountAuth(reset: boolean): void {
         } catch (error) {
           console.error("Could not initialize encryption keys.", error);
         }
-        await navigate("/users/profile.html");
+        await navigate("/users/index.html");
       }
     });
   });
