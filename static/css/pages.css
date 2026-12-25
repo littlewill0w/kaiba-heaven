@@ -656,3 +656,42 @@ body[data-screen="password-reset"]::before {
   display: inline-block;
   margin-top: 20px;
 }
+
+.home-feed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.home-feed .post-card {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+}
+
+.home-feed .post-card .cover-link {
+  flex: 0 0 200px;
+}
+
+.home-feed .post-card-info {
+  flex: 1;
+  min-width: 0;
+  align-content: start;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .home-feed .post-card {
+    flex-direction: column;
+  }
+
+  .home-feed .post-card .cover-link {
+    flex: none;
+  }
+}
+
+[data-filter][aria-pressed="true"] {
+  color: #fff;
+  background: #29171f;
+  border-color: var(--red);
+}

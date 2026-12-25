@@ -2,10 +2,11 @@
 <button id="menu-backdrop" type="button" class="menu-backdrop" aria-label="Close navigation" hidden>
 </button>
 <aside id="sidebar" class="sidebar" aria-label="Site navigation">
-  <a class="brand" href="/users/profile.html">{{template "logo" .}}<span>CITY OF<br>WILLOWS
+  <a class="brand" href="/index.html">{{template "logo" .}}<span>CITY OF<br>WILLOWS
     </span>
   </a>
   <nav class="navigation" aria-label="Main navigation">
+    <a href="/index.html" data-nav="home">{{template "icon" "home"}}<span>Home</span></a>
     <a href="/users/profile.html" data-nav="profile">{{template "icon" "user"}}<span>My profile</span>
     </a>
     <a href="/music/index.html" data-nav="music">{{template "icon" "music"}}<span>Music</span>

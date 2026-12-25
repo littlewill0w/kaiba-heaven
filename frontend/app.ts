@@ -1,3 +1,4 @@
+import { mountHome } from "./pages/home.js";
 import { mountPlaylists, mountPlaylist } from "./pages/playlists.js";
 import { mountPlaylistEditor } from "./pages/playlist-editor.js";
 import { mountPlaylistTracks } from "./pages/playlist-tracks.js";
@@ -53,8 +54,10 @@ function updateShell(user: User): void {
   const ownProfile = profileID === null || Number(profileID) === user.id;
   for (const anchor of document.querySelectorAll<HTMLAnchorElement>("[data-nav]")) {
     const section = anchor.dataset.nav;
-    const active = section === "profile"
-      ? ownProfile && (pathname === "/index.html" || pathname === "/" || pathname === "/users/profile.html")
+    const active = section === "home"
+      ? pathname === "/index.html" || pathname === "/"
+      : section === "profile"
+      ? ownProfile && pathname === "/users/profile.html"
       : section === "users"
         ? pathname === "/users/index.html" || pathname === "/users/edit.html"
         : pathname.startsWith(`/${section}/`);
@@ -122,6 +125,9 @@ async function mountPage(): Promise<void> {
   updateShell(viewer);
   try {
     switch (screen) {
+      case "home":
+        await mountHome();
+        break;
       case "profile":
         await mountProfile(viewer);
         break;
