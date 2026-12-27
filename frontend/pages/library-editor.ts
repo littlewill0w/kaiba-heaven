@@ -1,4 +1,5 @@
-import { request } from "../lib/api/base.js";
+import { mediaBlob, request } from "../lib/api/base.js";
+import { firstPage } from "../lib/pdf.js";
 import { savePost } from "../lib/api/posts.js";
 import { find, formValue, notice, submit } from "../lib/dom.js";
 import { tagValues } from "../lib/forms.js";
@@ -54,6 +55,11 @@ export function mountLibraryEditor(): void {
       const cover = find<HTMLInputElement>('[name="cover"]', form).files?.[0];
       if (cover) {
         body.set("thumbnail", cover);
+      } else if (book.url.endsWith(".pdf")) {
+        const picture = await firstPage(await mediaBlob(book.url));
+        if (picture) {
+          body.set("thumbnail", picture, "cover.jpg");
+        }
       }
       await savePost(body, true);
       await navigate("/library/index.html");
