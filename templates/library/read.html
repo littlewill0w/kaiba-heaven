@@ -1,0 +1,15 @@
+{{define "title"}}Read · City of Willows{{end}}
+{{define "page"}}read{{end}}
+{{define "content"}}
+<a id="reader-back" class="back-link" href="/library/index.html">{{template "icon" "arrow-left"}} Back to the book</a>
+<div class="reader-bar">
+  <h1 id="reader-title" tabindex="-1">Opening the book…</h1>
+  <span id="reader-count" class="muted small"></span>
+</div>
+<div class="reader">
+  <button id="reader-previous" type="button" class="icon-button" aria-label="Previous page">{{template "icon" "arrow-left"}}</button>
+  <div id="reader-pages" class="reader-pages"></div>
+  <button id="reader-next" type="button" class="icon-button" aria-label="Next page">{{template "icon" "arrow-right"}}</button>
+</div>
+{{end}}
+{{template "layout" .}}

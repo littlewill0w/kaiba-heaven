@@ -32,6 +32,11 @@ export async function mountBook(): Promise<void> {
   info.append(words);
 
   const actions = element("div", "card-actions");
+  
+  if (bookAddress(post).endsWith(".pdf")) {
+    actions.append(link("Read", `/library/read.html?id=${id}`, "button"));
+  }
+
   actions.append(button("Download", () => void saveCopy(bookAddress(post), post.title)));
   info.append(actions);
 
