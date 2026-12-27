@@ -1,4 +1,5 @@
 import type { Music, Post, User } from "../api/types.js";
+import { isBook } from "../books.js";
 import { dateLabel, element, link, button } from "../dom.js";
 import { image } from "../media.js";
 import type { LoadMoreMusic } from "../music-queue.js";
@@ -52,15 +53,16 @@ export function musicCard(
 }
 
 export function postCard(post: Post): HTMLElement {
-  const card = element("article", "post-card");
-  const cover = link("", `/posts/individual.html?id=${post.id}`, "cover-link");
+  const card = element("article", isBook(post) ? "post-card book-card" : "post-card");
+  const page = isBook(post) ? "/library/book.html" : "/posts/individual.html";
+  const cover = link("", `${page}?id=${post.id}`, "cover-link");
   cover.append(image(post.thumbnail_url, post.title));
   const info = element("div", "post-card-info");
   info.append(element("span", "eyebrow", dateLabel(post.created_at) || "POST"));
   info.append(link(post.title || "Untitled", cover.href, "card-title card-primary"));
   info.append(author(post.created_by_username, post.created_by));
   info.append(tags(post.categories, post.keywords));
-  const read = link("Read post ", cover.href, "text-link small");
+  const read = link(isBook(post) ? "Read PDF " : "Read Post", cover.href, "text-link small");
   read.append(icon("arrow-right"));
   info.append(read);
   card.append(cover, info);

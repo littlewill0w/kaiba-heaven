@@ -756,3 +756,16 @@ body[data-screen="password-reset"]::before {
     max-width: 220px;
   }
 }
+
+.home-feed .book-card .cover-link {
+  flex: none;
+  width: 112px;
+}
+
+.book-card .artwork {
+  aspect-ratio: 2 / 3;
+}
+
+.library-wall-small {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 140px));
+}

@@ -3,7 +3,7 @@ import type { Post } from "../lib/api/types.js";
 import { element, find, link } from "../lib/dom.js";
 import { image } from "../lib/media.js";
 
-function bookCard(post: Post): HTMLElement {
+export function bookCard(post: Post): HTMLElement {
   const page = `/library/book.html?id=${post.id}`;
   const pdf = post.content.match(/https?:\/\/[^\s)]+/)?.[0];
   const byline = post.content.split("\n")[0] ?? "";

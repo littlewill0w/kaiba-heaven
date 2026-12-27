@@ -16,6 +16,8 @@ import { pageSignal } from "../lib/page-signal.js";
 import { canDisableUser, canEditUser, roleLabel } from "../lib/permissions.js";
 import { musicCard, postCard, userCard } from "../lib/ui/cards.js";
 import { setupSearch } from "../lib/ui/search.js";
+import { isBook } from "../lib/books.js";
+import { bookCard } from "./library.js";
 
 export function mountUsers(viewer: User): void {
   const create = find<HTMLElement>("#create-user-link");
@@ -101,9 +103,16 @@ export async function mountProfile(viewer: User): Promise<void> {
     })(),
     (async () => {
       try {
-        const posts = await byUser(user.id) ?? [];
+        const everything = await byUser(user.id) ?? [];
+        const posts = everything.filter((post) => !isBook(post));
+        const books = everything.filter((post) => isBook(post));
         if (!postsRoot.isConnected) {
           return;
+        }
+        const shelf = find<HTMLElement>("#profile-books");
+        shelf.replaceChildren(...books.slice(0, 6).map(bookCard));
+        if (!books.length) {
+          shelf.append(element("p", "empty-state", "No books shared yet."));
         }
         postsRoot.replaceChildren(...posts.slice(0, 4).map(postCard));
         if (!posts.length) {
