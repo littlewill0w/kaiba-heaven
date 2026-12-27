@@ -3,6 +3,7 @@ import { find } from "../lib/dom.js";
 import { mediaBlob } from "../lib/api/base.js";
 import { bookAddress } from "../lib/books.js";
 import { openPDF } from "../lib/pdf.js";
+import { pageSignal } from "../lib/page-signal.js";
 
 async function drawPage(pdf: any, number: number, canvas: HTMLCanvasElement): Promise<void> {
   const page = await pdf.getPage(number);
@@ -14,6 +15,7 @@ async function drawPage(pdf: any, number: number, canvas: HTMLCanvasElement): Pr
 }
 
 export async function mountReader(): Promise<void> {
+  const signal = pageSignal();
   const id = Number(new URLSearchParams(location.search).get("id"));
   const post = await getPost(id);
 
@@ -27,7 +29,7 @@ export async function mountReader(): Promise<void> {
 
 
   const pages = find<HTMLElement>("#reader-pages");
-  const phone = matchMedia("(max-width: 900px)");
+  const phone = matchMedia("(max-width: 1200px)");
   let left = phone.matches ? 1 : 0;
 
   function numbers(): number[] {
@@ -67,7 +69,16 @@ export async function mountReader(): Promise<void> {
  phone.addEventListener("change", () => {
     left = phone.matches ? Math.max(left, 1) : left - (left % 2);
     void show();
-  });
-  
+    }, { signal });
+
+ document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") {
+      find<HTMLButtonElement>("#reader-next").click();
+    }
+    if (event.key === "ArrowLeft") {
+      find<HTMLButtonElement>("#reader-previous").click();
+    }
+  }, { signal });
+
   await show();
 }
