@@ -1,0 +1,9 @@
+{{define "title"}}Book · City of Willows{{end}}
+{{define "page"}}book{{end}}
+{{define "content"}}
+<a class="back-link" href="/library/index.html">{{template "icon" "arrow-left"}} Library</a>
+<article id="book-detail" class="book-detail">
+  <p class="muted">Loading book…</p>
+</article>
+{{end}}
+{{template "layout" .}}

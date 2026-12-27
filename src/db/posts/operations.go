@@ -123,6 +123,7 @@ func (p *PostDB) GetPostsByUser(userID int) ([]posts.Post, error) {
 	query := BasePostSelector + `
 	WHERE 
 		p.created_by=?1
+	ORDER BY p.created_at DESC
 	`
 	out := []posts.Post{}
 	if err := p.db.Select(&out, query, userID); err != nil {

@@ -1,5 +1,6 @@
 import { mountHome } from "./pages/home.js";
 import { mountLibrary } from "./pages/library.js";
+import { mountBook } from "./pages/book.js";
 import { mountLibraryEditor } from "./pages/library-editor.js";
 import { mountPlaylists, mountPlaylist } from "./pages/playlists.js";
 import { mountPlaylistEditor } from "./pages/playlist-editor.js";
@@ -135,6 +136,9 @@ async function mountPage(): Promise<void> {
         break;
       case "library-edit":
         mountLibraryEditor();
+        break;
+      case "book":
+        await mountBook();
         break;
       case "profile":
         await mountProfile(viewer);

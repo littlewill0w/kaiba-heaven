@@ -93,7 +93,7 @@ export async function mediaBlob(path: string, signal?: AbortSignal): Promise<Blo
   const url = new URL(path, location.origin);
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Unsupported media URL.");
   const headers = new Headers();
-  if (url.origin === location.origin && (url.pathname.startsWith("/uploads/") || url.pathname.startsWith("/music/"))) {
+  if (url.origin === location.origin && (url.pathname.startsWith("/uploads/") || url.pathname.startsWith("/music/") || url.pathname.startsWith("/books/"))) {
     const token = getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }

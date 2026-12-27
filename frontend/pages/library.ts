@@ -4,7 +4,7 @@ import { element, find, link } from "../lib/dom.js";
 import { image } from "../lib/media.js";
 
 function bookCard(post: Post): HTMLElement {
-  const page = `/posts/individual.html?id=${post.id}`;
+  const page = `/library/book.html?id=${post.id}`;
   const pdf = post.content.match(/https?:\/\/[^\s)]+/)?.[0];
   const byline = post.content.split("\n")[0] ?? "";
 

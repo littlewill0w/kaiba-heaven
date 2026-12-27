@@ -1,5 +1,6 @@
 import * as api from "../lib/api/posts.js";
 import type { Post, User } from "../lib/api/types.js";
+import { isBook } from "../lib/books.js";
 import { element, find } from "../lib/dom.js";
 import { markdown } from "../lib/markdown.js";
 import { image } from "../lib/media.js";
@@ -13,7 +14,7 @@ export function mountPosts(): void {
   find<HTMLInputElement>('[name="author"]', form).value = new URLSearchParams(location.search).get("author") ?? "";
   setupSearch<Post>(form, async (page) => {
     const items = await api.searchPosts(contentQuery(form, page)) ?? [];
-    return { items, hasMore: items.length === 18 };
+    return { items: items.filter((post) => !isBook (post)), hasMore: items.length === 18 };
   }, postCard);
 }
 
