@@ -695,3 +695,27 @@ body[data-screen="password-reset"]::before {
   background: #29171f;
   border-color: var(--red);
 }
+
+.library-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 26px 20px;
+}
+
+.library-wall .empty-state {
+  grid-column: 1 / -1;
+}
+
+.library-book .artwork {
+  aspect-ratio: 2 / 3;
+  border: 1px solid #5a2a34;
+}
+
+.library-book .cover-link:hover .artwork {
+  border-color: var(--red);
+}
+
+.library-book .card-title {
+  display: block;
+  margin-top: 12px;
+}

@@ -1,4 +1,6 @@
 import { mountHome } from "./pages/home.js";
+import { mountLibrary } from "./pages/library.js";
+import { mountLibraryEditor } from "./pages/library-editor.js";
 import { mountPlaylists, mountPlaylist } from "./pages/playlists.js";
 import { mountPlaylistEditor } from "./pages/playlist-editor.js";
 import { mountPlaylistTracks } from "./pages/playlist-tracks.js";
@@ -127,6 +129,12 @@ async function mountPage(): Promise<void> {
     switch (screen) {
       case "home":
         await mountHome();
+        break;
+      case "library":
+        await mountLibrary();
+        break;
+      case "library-edit":
+        mountLibraryEditor();
         break;
       case "profile":
         await mountProfile(viewer);

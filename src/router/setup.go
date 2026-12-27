@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/limiter"
 	"github.com/gofiber/fiber/v3/middleware/logger"
 	"github.com/gofiber/fiber/v3/middleware/static"
+	booksC "github.com/ranon-rat/kaiba-heaven/src/controllers/books"
 	catkeysC "github.com/ranon-rat/kaiba-heaven/src/controllers/catkeys"
 	channelsC "github.com/ranon-rat/kaiba-heaven/src/controllers/channels"
 	messagesC "github.com/ranon-rat/kaiba-heaven/src/controllers/messages"
@@ -69,6 +70,10 @@ func newApp(repos *domain.Repositories) *fiber.App {
 		static.New(
 			path.Join(consts.DirRoot, localfiles.UploadsURLRoot),
 			uploadsConfig))
+	app.Get(download.BooksUrlRoot+"*", middlewares.SignedUser(),
+		static.New(
+			path.Join(consts.DirRoot, download.BooksUrlRoot),
+			uploadsConfig))
 	app.Use(logger.New(logger.Config{
 		Format: "${time} | ${status} | ${latency} | ${method} | ${path}?${queryParams}\n",
 	}))
@@ -84,6 +89,7 @@ func newApp(repos *domain.Repositories) *fiber.App {
 	notificationsC.Setup(app, repos)
 	channelsC.Setup(app, repos)
 	messagesC.Setup(app, repos)
+    booksC.Setup(app)
 
 	return app
 }

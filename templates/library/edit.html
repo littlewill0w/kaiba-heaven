@@ -1,0 +1,53 @@
+{{define "title"}}Add a book · City of Willows{{end}}
+{{define "page"}}library-edit{{end}}
+{{define "content"}}
+<a href="/library/index.html" class="back-link">{{template "icon" "arrow-left"}} Library</a>
+<div class="page-heading">
+  <h1 tabindex="-1">Add a book</h1>
+</div>
+<form id="book-form" class="panel stack-form content-editor">
+  <label>
+    <span class="field-label">Title</span>
+      <input name="title" maxlength="300" placeholder="Fills in from the link if you leave it empty">
+  </label>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Author</span>
+      <input name="author" maxlength="150" placeholder="Guy Debord" required>
+    </label>
+    <label>
+      <span class="field-label">Year (optional)</span>
+      <input name="year" maxlength="20" placeholder="1967">
+    </label>
+  </div>
+  <label>
+    <span class="field-label">Link to the PDF or EPUB</span>
+    <input name="link" placeholder="https://…/book.pdf" required>
+  </label>
+  <p class="muted small">Right-click the file's download link and choose Copy Link. The site saves its own copy, up to 100 MB.</p>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Categories (up to 9)</span>
+      <input name="categories" placeholder="Separate with commas">
+    </label>
+    <label>
+      <span class="field-label">Keywords (up to 20)</span>
+      <input name="keywords" placeholder="Separate with commas">
+    </label>
+  </div>
+  <label>
+    <span class="field-label">Description (optional)</span>
+    <textarea name="about" rows="4" maxlength="5000"></textarea>
+  </label>
+  <label>
+    <span class="field-label">Cover picture (optional)</span>
+    <input name="cover" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+  </label>
+  <p id="book-status" class="notice" role="status" hidden></p>
+  <div class="form-footer">
+    <a href="/library/index.html" class="button button-secondary">Cancel</a>
+    <button type="submit" class="button">Add to the library</button>
+  </div>
+</form>
+{{end}}
+{{template "layout" .}}

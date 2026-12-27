@@ -1,0 +1,14 @@
+{{define "title"}}Library · City of Willows{{end}}
+{{define "page"}}library{{end}}
+{{define "content"}}
+<div class="page-heading">
+  <div>
+    <h1 tabindex="-1">Library</h1>
+  </div>
+  <a href="/library/edit.html" class="button">Add to the library</a>
+</div>
+<div id="library-wall" class="library-wall">
+  <p class="empty-state">Loading the library…</p>
+</div>
+{{end}}
+{{template "layout" .}}

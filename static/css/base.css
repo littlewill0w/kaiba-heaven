@@ -142,6 +142,9 @@ label {
 .icon-home {
   --icon-url: url("/svgs/home.svg");
 }
+.icon-library {
+  --icon-url: url("/svgs/library.svg");
+}
 .icon-bell {
   --icon-url: url("/svgs/bell.svg");
 }
