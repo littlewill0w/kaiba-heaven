@@ -79,9 +79,6 @@ func artistFrom(info *ytdlp.ExtractedInfo) string {
 	if len(info.Artists) > 0 {
 		return strings.Join(info.Artists, ", ")
 	}
-	if info.Uploader != nil {
-		return strings.TrimSuffix(*info.Uploader, " - Topic")
-	}
 	return ""
 }
 
