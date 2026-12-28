@@ -74,43 +74,57 @@ func GetMusicThumbnailFilename(id uuid.UUID) (string, string) {
 		path.Join(MusicUrlRoot, id.String()+"."+defaultImageFormat)
 }
 
-func Download(link, title string) (string, string, string, error) {
+// artistFrom picks the best artist name the link gave us.
+func artistFrom(info *ytdlp.ExtractedInfo) string {
+	if len(info.Artists) > 0 {
+		return strings.Join(info.Artists, ", ")
+	}
+	if info.Uploader != nil {
+		return strings.TrimSuffix(*info.Uploader, " - Topic")
+	}
+	return ""
+}
+
+func Download(link, title, artist string) (string, string, string, string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), downloadTimeout)
 	defer cancel()
 
 	// Limit concurrent downloads before doing DNS validation or spawning yt-dlp.
 	if err := semDownload.Acquire(ctx, 1); err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	defer semDownload.Release(1)
 
 	source, err := validateSourceURL(ctx, link)
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 
 	downloader, id, err := StartDownloader()
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	// The "--" separator prevents a source string from being interpreted as a
 	// yt-dlp option (for example --exec or --output).
 	res, err := downloader.Run(ctx, "--", source.String())
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	infos, err := res.GetExtractedInfo()
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	if len(infos) < 1 || infos[0].Title == nil {
-		return "", "", "", errors.New("download did not return a title")
+		return "", "", "", "", errors.New("download did not return a title")
 	}
 	if strings.TrimSpace(title) == "" {
 		title = *infos[0].Title
 	}
+	if strings.TrimSpace(artist) == "" {
+		artist = artistFrom(infos[0])
+	}
 	music, thumbnail := GetMusicThumbnailFilename(id)
-	return title, music, thumbnail, nil
+	return title, artist, music, thumbnail, nil
 }
 
 // validateSourceURL keeps user input from becoming a yt-dlp option and blocks

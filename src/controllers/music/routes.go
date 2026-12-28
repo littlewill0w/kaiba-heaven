@@ -23,7 +23,7 @@ func PostNewMusic(c fiber.Ctx) error {
 		return globalsH.ParsingError(c, err)
 	}
 	user, _ := globalsH.GetUser(c)
-	title, music, thumbnail, err := download.Download(posts.OriginalURL, posts.Title)
+	title, artist, music, thumbnail, err := download.Download(posts.OriginalURL, posts.Title, posts.Subtitle)
 	if err != nil {
 		if errors.Is(err, download.ErrInvalidSource) {
 			return globalsH.ManageErrors(c, fiber.StatusBadRequest, "invalid source url", nil)
@@ -31,6 +31,7 @@ func PostNewMusic(c fiber.Ctx) error {
 		return globalsH.ManageErrors(c, fiber.StatusInternalServerError, "yt-dlp error", err)
 	}
 	posts.Title = title
+	posts.Subtitle = artist
 	posts.MusicURL = music
 	posts.ThumbnailURL = thumbnail
 	posts.CreatedBy = &user.ID
