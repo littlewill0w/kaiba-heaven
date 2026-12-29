@@ -3,13 +3,13 @@ import { Role } from "./api/roles.js";
 import type { User } from "./api/types.js";
 
 export function canEditUser(viewer: User, target: User): boolean {
-  if (viewer.role_id === Role.Superadmin) {
+  if (viewer.role_id === Role.Superadmin || viewer.id === target.id) {
     return true;
   }
   if (viewer.role_id === Role.Admin) {
     return target.role_id === Role.Normal;
   }
-  return viewer.id === target.id;
+  return false;
 }
 
 export function canDisableUser(viewer: User, target: User): boolean {
