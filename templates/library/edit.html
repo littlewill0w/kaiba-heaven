@@ -7,24 +7,32 @@
 </div>
 <form id="book-form" class="panel stack-form content-editor">
   <label>
-    <span class="field-label">Title</span>
-      <input name="title" maxlength="300" placeholder="Fills in from the link if you leave it empty">
-  </label>
-  <div class="form-grid">
-    <label>
-      <span class="field-label">Author</span>
-      <input name="author" maxlength="150" placeholder="Guy Debord" required>
-    </label>
-    <label>
-      <span class="field-label">Year (optional)</span>
-      <input name="year" maxlength="20" placeholder="1967">
-    </label>
-  </div>
-  <label>
     <span class="field-label">Link to the PDF or EPUB</span>
     <input name="link" placeholder="https://…/book.pdf" required>
   </label>
   <p class="muted small">Right-click the file's download link and choose Copy Link. The site saves its own copy, up to 100 MB.</p>
+  <div class="lookup-row">
+    <label>
+      <span class="field-label">Title</span>
+      <input name="title" maxlength="300" placeholder="Fills in from the link if you leave it empty">
+    </label>
+    <button type="button" id="lookup" class="button button-secondary">Look up details</button>
+  </div>
+  <p id="lookup-status" class="notice" role="status" hidden></p>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Author</span>
+      <input name="author" maxlength="150" placeholder="Who wrote it?" required>
+    </label>
+    <label>
+      <span class="field-label">Year (optional)</span>
+      <input name="year" maxlength="20" >
+    </label>
+  </div>
+  <label>
+    <span class="field-label">Description (optional)</span>
+    <textarea name="about" rows="4" maxlength="5000"></textarea>
+  </label>
   <div class="form-grid">
     <label>
       <span class="field-label">Categories (up to 9)</span>
@@ -35,10 +43,6 @@
       <input name="keywords" placeholder="Separate with commas">
     </label>
   </div>
-  <label>
-    <span class="field-label">Description (optional)</span>
-    <textarea name="about" rows="4" maxlength="5000"></textarea>
-  </label>
   <label>
     <span class="field-label">Cover picture (optional)</span>
     <input name="cover" type="file" accept="image/jpeg,image/png,image/gif,image/webp">

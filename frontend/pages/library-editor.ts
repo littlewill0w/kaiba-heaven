@@ -1,11 +1,11 @@
 import { mediaBlob, request } from "../lib/api/base.js";
 import { firstPage } from "../lib/pdf.js";
 import { savePost } from "../lib/api/posts.js";
-import { find, formValue, notice, submit } from "../lib/dom.js";
+import { button, errorMessage, find, formValue, notice, submit } from "../lib/dom.js";
 import { tagValues } from "../lib/forms.js";
 import { navigate } from "../lib/navigation.js";
 
-// ".../The%20Machine%20Stops.pdf" becomes "The Machine Stops"
+// Title extracted from URL
 function titleFromLink(address: string): string {
   try {
     const file = decodeURIComponent(new URL(address).pathname.split("/").pop() ?? "");
@@ -15,11 +15,68 @@ function titleFromLink(address: string): string {
   }
 }
 
+// The same boxes as the Book we made in Go.
+type FoundBook = { title: string; author: string; year: number; description: string };
+
+// Fills a box only if it's empty, and gives it a green edge.
+function fill(form: HTMLFormElement, name: string, text: string): void {
+  const box = find<HTMLInputElement>(`[name="${name}"]`, form);
+  if (text === "" || box.value.trim() !== "") {
+    return;
+  }
+  box.value = text;
+  box.classList.add("looked-up");
+  box.addEventListener("input", () => box.classList.remove("looked-up"), { once: true });
+}
+
+// Empties only the boxes that still have a green edge.
+function clearLookup(form: HTMLFormElement): void {
+  for (const box of form.querySelectorAll<HTMLInputElement>(".looked-up")) {
+    box.value = "";
+    box.classList.remove("looked-up");
+  }
+}
+
+async function lookUp(form: HTMLFormElement, answer: HTMLElement): Promise<void> {
+  clearLookup(form);
+  const title = formValue(form, "title");
+  if (title === "") {
+    notice(answer, "Paste a link or type a title first.");
+    return;
+  }
+  notice(answer, "Asking Open Library…");
+  try {
+    const book = await request<FoundBook>("/books/lookup", { query: { title } });
+    const year = book.year ? String(book.year) : "";
+    fill(form, "author", book.author);
+    fill(form, "year", year);
+    fill(form, "about", book.description);
+
+    const details = [book.title, book.author, year].filter(Boolean).join(", ");
+    const missing = book.description ? "" : "It has no description, so you can write one. ";
+    notice(answer, `Found: ${details}. ${missing}Check it before you add the book. `, "success");
+    answer.append(button("Not this book", () => {
+      clearLookup(form);
+      notice(answer, "Cleared. Try a different title, or fill it in yourself.");
+    }, ""));
+  } catch (error) {
+    notice(answer, errorMessage(error));
+  }
+}
+
 export function mountLibraryEditor(): void {
   const form = find<HTMLFormElement>("#book-form");
   const status = find<HTMLElement>("#book-status");
   const title = find<HTMLInputElement>('[name="title"]', form);
   const link = find<HTMLInputElement>('[name="link"]', form);
+  const lookup = find<HTMLButtonElement>("#lookup", form);
+  const answer = find<HTMLElement>("#lookup-status", form);
+
+  lookup.addEventListener("click", async () => {
+    lookup.disabled = true;
+    await lookUp(form, answer);
+    lookup.disabled = false;
+  });
 
   link.addEventListener("change", () => {
     if (title.value.trim() === "") {

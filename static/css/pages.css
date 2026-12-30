@@ -822,3 +822,34 @@ body[data-screen="password-reset"]::before {
     max-height: none;
   }
 }
+
+.lookup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.lookup-row .button {
+  min-height: 48px;
+}
+
+.looked-up {
+  border-color: #385e45;
+}
+
+#lookup-status button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ff7d87;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .lookup-row {
+    grid-template-columns: 1fr;
+  }
+}
