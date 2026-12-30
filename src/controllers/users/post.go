@@ -165,22 +165,26 @@ func PutUpdateUser(c fiber.Ctx) error {
 	badUser := func() error {
 		return globalsH.ManageErrors(c, fiber.StatusUnauthorized, "The fuck are you trying to do?", nil)
 	}
+	updatingSelf := userToChange.ID == requestingUser.ID
 	switch requestingUser.RoleID {
 	case roles.RoleNormal:
-		if userToChange.ID != requestingUser.ID {
+		if !updatingSelf {
+			return badUser()
+		}
+		if updateUser.RoleID != userToChange.RoleID {
 			return badUser()
 		}
 		fallthrough
 	case roles.RoleAdmin:
-		if updateUser.RoleID != userToChange.RoleID {
+		if !updatingSelf && userToChange.RoleID != roles.RoleNormal {
 			return badUser()
 		}
-		if userToChange.RoleID != roles.RoleNormal {
+		if updateUser.RoleID != userToChange.RoleID {
 			return badUser()
 		}
 		fallthrough
 	case roles.RoleSuperAdmin:
-		if requestingUser.ID == updateUser.ID && updateUser.RoleID != userToChange.RoleID {
+		if updatingSelf && updateUser.RoleID != userToChange.RoleID {
 			// you cannot change your own role
 			return badUser()
 		}
