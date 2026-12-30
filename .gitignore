@@ -17,3 +17,4 @@ static/examples/components.html
 /vulnerabilities
 /static/vendor/noble
 /node_modules
+/static/vendor/pdfjs
