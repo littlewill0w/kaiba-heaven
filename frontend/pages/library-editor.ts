@@ -8,8 +8,18 @@ import { navigate } from "../lib/navigation.js";
 // Title extracted from URL
 function titleFromLink(address: string): string {
   try {
-    const file = decodeURIComponent(new URL(address).pathname.split("/").pop() ?? "");
-    return file.replace(/\.(pdf|epub)$/i, "").replace(/[-_+\s]+/g, " ").trim();
+    const url = new URL(address);
+    const lastPart = decodeURIComponent(url.pathname.split("/").pop() ?? "");
+    const file = url.searchParams.get("filename") ?? lastPart;
+    if (!/\.(pdf|epub)$/i.test(file)) {
+      return "";
+    }
+    const title = file
+      .replace(/\.(pdf|epub)$/i, "")
+      .replace(/[-_+\s]+/g, " ")
+      .trim();
+    // Only keep it if there's a real word in there.
+    return /\p{L}{3,}/u.test(title) ? title : "";
   } catch {
     return "";
   }
