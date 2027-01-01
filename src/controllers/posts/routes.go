@@ -10,6 +10,7 @@ import (
 	"github.com/ranon-rat/kaiba-heaven/src/domain/roles"
 	"github.com/ranon-rat/kaiba-heaven/src/domain/users"
 	globalsH "github.com/ranon-rat/kaiba-heaven/src/helpers/globals"
+	"github.com/ranon-rat/kaiba-heaven/src/services/download"
 	"github.com/ranon-rat/kaiba-heaven/src/services/notifier"
 )
 
@@ -155,6 +156,21 @@ func UpdatePost(c fiber.Ctx) error {
 
 }
 
+// Removes a deleted book's file, unless another post still uses it.
+func deleteBookFile(content string) {
+	address := download.BookAddress(content)
+	if address == "" {
+		return
+	}
+	count, err := pDB.CountPostsWith(address)
+	if err != nil || count > 0 {
+		return
+	}
+	if err := download.DeleteBook(address); err != nil {
+		log.Println("could not delete the book file:", err)
+	}
+}
+
 // [DELETE /posts/individual
 func DeletePost(c fiber.Ctx) error {
 	id, err := strconv.Atoi(c.Query("id"))
@@ -205,6 +221,7 @@ func DeletePost(c fiber.Ctx) error {
 				return globalsH.ManageErrors(c, fiber.StatusUnauthorized, "internal server error?", err)
 			}
 		}
+	    deleteBookFile(originalPost.Content)
 		return c.JSON(fiber.Map{
 			"message": "all good",
 		})
@@ -257,3 +274,4 @@ func Search(c fiber.Ctx) error {
 	return c.JSON(out)
 
 }
+

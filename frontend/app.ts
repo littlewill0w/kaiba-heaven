@@ -136,10 +136,10 @@ async function mountPage(): Promise<void> {
         await mountLibrary();
         break;
       case "library-edit":
-        mountLibraryEditor();
+        mountLibraryEditor(viewer);
         break;
       case "book":
-        await mountBook();
+        await mountBook(viewer);
         break;
       case "read":
         await mountReader();

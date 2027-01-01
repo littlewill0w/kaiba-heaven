@@ -68,6 +68,13 @@ func (p *PostDB) DeletePost(id int) error {
 
 }
 
+// CountPostsWith counts the posts that have this text in them.
+func (p *PostDB) CountPostsWith(text string) (int, error) {
+	var count int
+	err := p.db.QueryRow(`SELECT COUNT(*) FROM posts WHERE instr(content, ?1) > 0`, text).Scan(&count)
+	return count, err
+}
+
 const BasePostSelector = `
 WITH post_categories AS (
     SELECT 

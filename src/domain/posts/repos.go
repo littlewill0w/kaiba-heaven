@@ -3,6 +3,7 @@ package posts
 type RepoDB interface {
 	NewPost(*NewPost) (int, error)
 	GetPostByID(id int) (*Post, error)
+	CountPostsWith(text string) (int, error)
 	GetPostsByUser(userID int) ([]Post, error)
 	// now we start with the searching
 	Search(*Search) ([]Post, error)

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"syscall"
 	"time"
 	"uuid"
@@ -89,8 +90,14 @@ func DownloadBook(link string) (string, error) {
 		return "", ErrBookNotFound
 	}
 
+		return KeepBook(response.Body)
+}
+
+	// KeepBook checks that a file really is a PDF or EPUB, then saves it.
+	func KeepBook(content io.Reader) (string, error) {
+
 	// Read one byte past the limit, so a book that is too big can be noticed.
-	body := bufio.NewReader(io.LimitReader(response.Body, maxBookSize+1))
+	body := bufio.NewReader(io.LimitReader(content, maxBookSize+1))
 	start, _ := body.Peek(1024)
 	extension := bookExtension(start)
 	if extension == "" {
@@ -121,4 +128,20 @@ func saveBook(body io.Reader, name string) (string, error) {
 		return "", err
 	}
 	return BooksUrlRoot + name, nil
+}
+
+// bookFile matches the address of a saved book, like /books/01a2-cb48.pdf
+var bookFile = regexp.MustCompile(`/books/[\w-]+\.(pdf|epub)`)
+
+// BookAddress finds the book's address inside a post, or nothing if there isn't one.
+func BookAddress(content string) string {
+	return bookFile.FindString(content)
+}
+
+// DeleteBook removes a saved book.
+func DeleteBook(address string) error {
+	if bookFile.FindString(address) != address {
+		return ErrNotABook
+	}
+	return os.Remove(filepath.Join(consts.DirRoot, address))
 }

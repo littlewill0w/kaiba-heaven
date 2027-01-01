@@ -722,10 +722,13 @@ body[data-screen="password-reset"]::before {
 
 .book-detail {
   display: grid;
-  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
-  gap: 36px;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 35px;
   align-items: start;
   margin: 18px 0 40px;
+  padding: 28px;
+  background: #131115e8;
+  border: 1px solid var(--line);
 }
 
 .book-cover {

@@ -1,9 +1,12 @@
 import { mediaBlob, request } from "../lib/api/base.js";
 import { firstPage } from "../lib/pdf.js";
-import { savePost } from "../lib/api/posts.js";
+import { getPost, savePost } from "../lib/api/posts.js";
+import type { User } from "../lib/api/types.js";
+import { bookAddress } from "../lib/books.js";
 import { button, errorMessage, find, formValue, notice, submit } from "../lib/dom.js";
 import { tagValues } from "../lib/forms.js";
 import { navigate } from "../lib/navigation.js";
+import { canManageContent } from "../lib/permissions.js";
 
 // Title extracted from URL
 function titleFromLink(address: string): string {
@@ -74,13 +77,44 @@ async function lookUp(form: HTMLFormElement, answer: HTMLElement): Promise<void>
   }
 }
 
-export function mountLibraryEditor(): void {
+// Fills the form with a book that's already in the library, and returns its file's address.
+async function openBook(form: HTMLFormElement, id: number, viewer: User): Promise<string> {
+  const post = await getPost(id);
+  if (!(await canManageContent(viewer, post.created_by))) {
+    throw new Error("You can only edit books you added.");
+  }
+  const parts = post.content.replaceAll("\r\n", "\n").split("\n\n");
+  const byline = (parts[0] ?? "").split(", ");
+  const year = byline.length > 1 && /\d/.test(byline.at(-1) ?? "") ? byline.pop() ?? "" : "";
+  const categories = (post.categories ?? "").split(",").map((one) => one.trim()).filter((one) => one !== "Library");
+
+  const set = (name: string, value: string) => {
+    find<HTMLInputElement>(`[name="${name}"]`, form).value = value;
+  };
+  set("title", post.title);
+  set("author", byline.join(", "));
+  set("year", year);
+  set("about", parts.slice(2).join("\n\n"));
+  set("categories", categories.join(", "));
+  set("keywords", post.keywords ?? "");
+
+  find<HTMLElement>("h1").textContent = "Edit book";
+  find<HTMLElement>("#link-part").hidden = true;
+  find<HTMLInputElement>('[name="link"]', form).required = false;
+  find<HTMLButtonElement>('button[type="submit"]', form).textContent = "Save changes";
+  find<HTMLAnchorElement>(".form-footer a", form).href = `/library/book.html?id=${id}`;
+  return bookAddress(post);
+}
+
+export async function mountLibraryEditor(viewer: User): Promise<void> {
   const form = find<HTMLFormElement>("#book-form");
   const status = find<HTMLElement>("#book-status");
   const title = find<HTMLInputElement>('[name="title"]', form);
   const link = find<HTMLInputElement>('[name="link"]', form);
   const lookup = find<HTMLButtonElement>("#lookup", form);
   const answer = find<HTMLElement>("#lookup-status", form);
+  const id = Number(new URLSearchParams(location.search).get("id"));
+  const saved = id > 0 ? await openBook(form, id, viewer) : "";
 
   lookup.addEventListener("click", async () => {
     lookup.disabled = true;
@@ -103,16 +137,20 @@ export function mountLibraryEditor(): void {
       const categories = ["Library", ...tagValues(form, "categories", 9)];
       const keywords = tagValues(form, "keywords", 20);
 
-      notice(status, "Saving a copy of the book. A big one can take a minute…");
-      const book = await request<{ url: string }>("/books/new", {
-        method: "POST",
-        body: { link: link.value.trim() },
-      });
+      let address = saved;
+      if (address === "") {
+        notice(status, "Saving a copy of the book. A big one can take a minute…");
+        const book = await request<{ url: string }>("/books/new", {
+          method: "POST",
+          body: { link: link.value.trim() },
+        });
+        address = book.url;
+      }
 
       const byline = [formValue(form, "author"), formValue(form, "year")].filter(Boolean).join(", ");
       const body = new FormData();
       body.set("title", title.value.trim());
-      body.set("content", `${byline}\n\n[Read the book](${book.url})\n\n${formValue(form, "about")}`);
+      body.set("content", `${byline}\n\n[Read the book](${address})\n\n${formValue(form, "about")}`);
       for (const category of new Set(categories)) {
         body.append("categories", category);
       }
@@ -122,14 +160,17 @@ export function mountLibraryEditor(): void {
       const cover = find<HTMLInputElement>('[name="cover"]', form).files?.[0];
       if (cover) {
         body.set("thumbnail", cover);
-      } else if (book.url.endsWith(".pdf")) {
-        const picture = await firstPage(await mediaBlob(book.url));
+      } else if (saved === "" && address.endsWith(".pdf")) {
+      const picture = await firstPage(await mediaBlob(address));
         if (picture) {
           body.set("thumbnail", picture, "cover.jpg");
         }
       }
-      await savePost(body, true);
-      await navigate("/library/index.html");
+      if (saved !== "") {
+        body.set("id", String(id));
+      }
+      await savePost(body, saved === "");
+      await navigate(saved === "" ? "/library/index.html" : `/library/book.html?id=${id}`);
     });
   });
 }

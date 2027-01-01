@@ -6,7 +6,7 @@ import { canManageContent } from "../permissions.js";
 interface Actions {
   id: number;
   ownerID: number | null;
-  kind: "post" | "track";
+  kind: "post" | "track" | "book";
   editURL: string;
   listURL: string;
   remove: (id: number) => Promise<{ message: string }>;
