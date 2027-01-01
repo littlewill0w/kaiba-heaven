@@ -8,21 +8,24 @@ import { tagValues } from "../lib/forms.js";
 import { navigate } from "../lib/navigation.js";
 import { canManageContent } from "../lib/permissions.js";
 
-// Title extracted from URL
+// Turns a file's name into a title, or nothing if there's no real word in it.
+function titleFromFile(name: string): string {
+  if (!/\.(pdf|epub)$/i.test(name)) {
+    return "";
+  }
+  const title = name
+    .replace(/\.(pdf|epub)$/i, "")
+    .replace(/[-_+\s]+/g, " ")
+    .trim();
+  return /\p{L}{3,}/u.test(title) ? title : "";
+}
+
+// Finds the file's name inside a link.
 function titleFromLink(address: string): string {
   try {
     const url = new URL(address);
     const lastPart = decodeURIComponent(url.pathname.split("/").pop() ?? "");
-    const file = url.searchParams.get("filename") ?? lastPart;
-    if (!/\.(pdf|epub)$/i.test(file)) {
-      return "";
-    }
-    const title = file
-      .replace(/\.(pdf|epub)$/i, "")
-      .replace(/[-_+\s]+/g, " ")
-      .trim();
-    // Only keep it if there's a real word in there.
-    return /\p{L}{3,}/u.test(title) ? title : "";
+    return titleFromFile(url.searchParams.get("filename") ?? lastPart);
   } catch {
     return "";
   }
@@ -77,6 +80,23 @@ async function lookUp(form: HTMLFormElement, answer: HTMLElement): Promise<void>
   }
 }
 
+// Saves the book on the Pi, from a file or a link, and returns its address.
+async function saveFile(link: string, file: File | undefined, status: HTMLElement): Promise<string> {
+  if (!file && link === "") {
+    throw new Error("Paste a link or choose a file first.");
+  }
+  if (file && file.size > 80 * 1024 * 1024) {
+    throw new Error("Choose a file smaller than 80 MB.");
+  }
+  notice(status, "Saving the book. A big one can take a minute…");
+  if (file) {
+    const body = new FormData();
+    body.set("book", file);
+    return (await request<{ url: string }>("/books/upload", { method: "POST", body })).url;
+  }
+  return (await request<{ url: string }>("/books/new", { method: "POST", body: { link } })).url;
+}
+
 // Fills the form with a book that's already in the library, and returns its file's address.
 async function openBook(form: HTMLFormElement, id: number, viewer: User): Promise<string> {
   const post = await getPost(id);
@@ -100,6 +120,7 @@ async function openBook(form: HTMLFormElement, id: number, viewer: User): Promis
 
   find<HTMLElement>("h1").textContent = "Edit book";
   find<HTMLElement>("#link-part").hidden = true;
+  find<HTMLElement>("#cover-part").hidden = false;
   find<HTMLInputElement>('[name="link"]', form).required = false;
   find<HTMLButtonElement>('button[type="submit"]', form).textContent = "Save changes";
   find<HTMLAnchorElement>(".form-footer a", form).href = `/library/book.html?id=${id}`;
@@ -122,7 +143,20 @@ export async function mountLibraryEditor(viewer: User): Promise<void> {
     lookup.disabled = false;
   });
 
+  const upload = find<HTMLInputElement>('[name="book"]', form);
+  upload.addEventListener("change", () => {
+    const file = upload.files?.[0];
+    if (!file) {
+      return;
+    }
+    link.value = "";
+    if (title.value.trim() === "") {
+      title.value = titleFromFile(file.name);
+    }
+  });
+
   link.addEventListener("change", () => {
+    upload.value = "";
     if (title.value.trim() === "") {
       title.value = titleFromLink(link.value.trim());
     }
@@ -139,12 +173,7 @@ export async function mountLibraryEditor(viewer: User): Promise<void> {
 
       let address = saved;
       if (address === "") {
-        notice(status, "Saving a copy of the book. A big one can take a minute…");
-        const book = await request<{ url: string }>("/books/new", {
-          method: "POST",
-          body: { link: link.value.trim() },
-        });
-        address = book.url;
+        address = await saveFile(link.value.trim(), upload.files?.[0], status);
       }
 
       const byline = [formValue(form, "author"), formValue(form, "year")].filter(Boolean).join(", ");

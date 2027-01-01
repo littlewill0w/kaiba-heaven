@@ -9,9 +9,14 @@
   <div id="link-part">
   <label>
     <span class="field-label">Link to the PDF or EPUB</span>
-    <input name="link" placeholder="https://…/book.pdf" required>
+    <input name="link" placeholder="https://…/book.pdf">
   </label>
   <p class="muted small">Right-click the file's download link and choose Copy Link. The site saves its own copy, up to 100 MB.</p>
+  <label>
+    <span class="field-label">Or choose a file from your computer</span>
+    <input type="file" name="book" accept=".pdf,.epub">
+  </label>
+  <p class="muted small">PDF or EPUB, up to 80 MB.</p>
   </div>
   <div class="lookup-row">
     <label>
@@ -45,8 +50,8 @@
       <input name="keywords" placeholder="Separate with commas">
     </label>
   </div>
-  <label>
-    <span class="field-label">Cover picture (optional)</span>
+  <label id="cover-part" hidden>
+    <span class="field-label">Change the cover (optional)</span>
     <input name="cover" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
   </label>
   <p id="book-status" class="notice" role="status" hidden></p>

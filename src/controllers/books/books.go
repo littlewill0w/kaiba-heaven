@@ -27,6 +27,7 @@ type lookup struct {
 
 func Setup(app *fiber.App) {
 	app.Post("/books/new", middlewares.SignedUser(), NewBook)
+	app.Post("/books/upload", middlewares.SignedUser(), UploadBook)
 	app.Get("/books/lookup", middlewares.SignedUser(), lookupLimit, LookUp)
 }
 
@@ -83,4 +84,26 @@ func LookUp(c fiber.Ctx) error {
 		return globalsH.ManageErrors(c, fiber.StatusBadGateway, "Open Library didn't answer. Try again, or fill in the rest yourself.", err)
 	}
 	return c.JSON(book)
+}
+
+// [POST] /books/upload
+func UploadBook(c fiber.Ctx) error {
+	upload, err := c.FormFile("book")
+	if err != nil {
+		return globalsH.ManageErrors(c, fiber.StatusBadRequest, "Choose a PDF or EPUB first.", err)
+	}
+	file, err := upload.Open()
+	if err != nil {
+		return globalsH.ManageErrors(c, fiber.StatusInternalServerError, "That file couldn't be opened. Try again.", err)
+	}
+	defer file.Close()
+
+	address, err := download.KeepBook(file)
+	if errors.Is(err, download.ErrNotABook) {
+		return globalsH.ManageErrors(c, fiber.StatusUnsupportedMediaType, "That file isn't a PDF or EPUB.", nil)
+	}
+	if err != nil {
+		return globalsH.ManageErrors(c, fiber.StatusInternalServerError, "The book couldn't be saved. Try again.", err)
+	}
+	return c.JSON(fiber.Map{"url": address})
 }

@@ -856,3 +856,13 @@ body[data-screen="password-reset"]::before {
     grid-template-columns: 1fr;
   }
 }
+
+#link-part:not([hidden]) {
+  display: grid;
+  gap: 10px;
+}
+
+#link-part label + p + label {
+  margin-top: 14px;
+}
+

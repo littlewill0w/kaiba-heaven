@@ -419,3 +419,18 @@ a.author:hover {
 .password-control { display: block; position: relative; min-width: 0; }
 .password-control input { padding-right: 76px; }
 .password-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 8px; font-size: .75rem; }
+
+
+input[type="file"]::file-selector-button {
+  margin-right: 14px;
+  padding: 8px 14px;
+  color: #e4d5dd;
+  background: #1c1216;
+  border: 1px solid #65404e;
+  font: 700 12px var(--font-body);
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+  border-color: var(--red);
+}
